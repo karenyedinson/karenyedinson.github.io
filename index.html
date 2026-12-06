@@ -423,8 +423,8 @@ addEventListener('resize',function(){if(!window.__gate.started)use(pick())});
     outline: 3px solid var(--dorado); outline-offset: 2px;
   }
 
-  #regalos .otro-wrap { display: none; margin-bottom: 14px; }
-  #regalos .otro-wrap.visible { display: block; }
+  #regalos .otro-wrap { display: block; margin-bottom: 14px; }
+  #regalos .pista { margin: 8px 0 0; font-size: 16px; color: #5a2430; }
   #regalos .otro-input {
     font: inherit; font-size: 21px; text-align: center; color: var(--burdeos);
     width: 100%; max-width: 260px; padding: 10px 14px;
@@ -447,6 +447,32 @@ addEventListener('resize',function(){if(!window.__gate.started)use(pick())});
   #regalos .resultado.visible { display: block; }
   #regalos .resultado strong { display: block; font-family: "Pinyon Script", cursive; font-weight: 400; font-size: 34px; line-height: 1.1; }
   #regalos .aviso { min-height: 1.4em; margin: 10px 0 0; font-size: 16px; color: var(--burdeos); }
+
+  /* Transferencia bancaria */
+  #regalos .cuentas { display: grid; gap: 14px; margin-top: 4px; text-align: left; }
+  #regalos .cuenta {
+    display: flex; gap: 14px; align-items: center;
+    border: 1px solid var(--dorado); border-radius: 22px; padding: 14px 16px; background: #fffaf3;
+  }
+  #regalos .cuenta-img { width: 108px; height: auto; flex: none; }
+  #regalos .cuenta-datos { min-width: 0; flex: 1; }
+  #regalos .cuenta h4 { font: inherit; font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0 0 6px; color: var(--burdeos); }
+  #regalos .cuenta dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 17px; line-height: 1.35; color: #4a1420; }
+  #regalos .cuenta dt { opacity: .7; }
+  #regalos .cuenta dd { margin: 0; overflow-wrap: anywhere; }
+  #regalos .cuenta dd.mail { grid-column: 1 / -1; margin-top: 2px; font-size: 16px; }
+  #regalos .copiar {
+    font: inherit; font-size: 15px; color: var(--burdeos); background: transparent;
+    border: 1px solid var(--dorado); border-radius: 999px; padding: 1px 12px; margin-left: 8px; cursor: pointer;
+  }
+  #regalos .copiar:focus-visible { outline: 3px solid var(--dorado); outline-offset: 2px; }
+  #regalos .copiar.ok { background: var(--burdeos); color: #fff; border-color: var(--burdeos); }
+  #regalos .copiar-todo { margin: 10px 0 0; padding: 5px 16px; font-size: 16px; }
+  @media (max-width: 470px) {
+    #regalos .cuenta { flex-direction: column; text-align: center; }
+    #regalos .cuenta-img { width: 120px; }
+    #regalos .cuenta dl { text-align: left; width: 100%; }
+  }
 
   #regalos .garantias {
     display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 30px;
@@ -486,22 +512,39 @@ addEventListener('resize',function(){if(!window.__gate.started)use(pick())});
       <h3>Contribuye con nuestro sueño</h3>
       <p>Si lo deseas, puedes hacer un aporte para nuestra nueva vida juntos.</p>
 
-      <div class="montos" role="group" aria-label="Monto del aporte">
-        <button type="button" class="monto" data-monto="10000" aria-pressed="false">$10.000</button>
-        <button type="button" class="monto" data-monto="20000" aria-pressed="false">$20.000</button>
-        <button type="button" class="monto" data-monto="30000" aria-pressed="false">$30.000</button>
-        <button type="button" class="monto" data-monto="otro" aria-pressed="false">Otro monto</button>
-      </div>
-
       <div class="otro-wrap" id="otro-wrap">
-        <input class="otro-input" id="otro-input" type="text" inputmode="numeric" placeholder="$ Ingresa el monto" aria-label="Otro monto en pesos">
+        <input class="otro-input" id="otro-input" type="text" inputmode="numeric" placeholder="$20.000" aria-label="Monto de tu regalo en pesos" aria-describedby="pista-monto">
+        <p class="pista" id="pista-monto">Escribe el monto que quieras. Si no escribes nada, será $20.000.</p>
       </div>
 
-      <button type="button" class="pagar" id="btn-pagar" aria-disabled="true">
+      <button type="button" class="pagar" id="btn-pagar" aria-disabled="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>
-        <span id="btn-texto">Realizar aporte seguro</span>
+        <span id="btn-texto">Regalo pago online</span>
       </button>
       <p class="aviso" id="aviso" role="status"></p>
+    </div>
+
+    <div class="caja">
+      <h3>Prefiero transferir</h3>
+      <p>Si prefieres no pagar en la invitación, puedes transferir a cualquiera de nuestras cuentas.</p>
+      <div class="cuentas">
+      <article class="cuenta">
+        <img class="cuenta-img" src="fotos/regalos-tarjeta-a.png" alt="" aria-hidden="true" data-ph="1">
+        <div class="cuenta-datos">
+          <h4>Karen Paulina Munoz Sepulveda</h4>
+          <dl><dt>RUT</dt><dd>16.233.397-6</dd><dt>Banco</dt><dd>Banco Ripley</dd><dt>Tipo</dt><dd>Cuenta Vista</dd><dt>N°</dt><dd>4044695622<button type="button" class="copiar" data-copiar="4044695622" aria-label="Copiar número de cuenta">Copiar</button></dd><dd class="mail">paulinasepulveda2015@gmail.com</dd></dl>
+          <button type="button" class="copiar copiar-todo" data-copiar="Karen Paulina Munoz Sepulveda&#10;RUT: 16.233.397-6&#10;Banco Ripley&#10;Cuenta Vista N° 4044695622&#10;paulinasepulveda2015@gmail.com">Copiar datos</button>
+        </div>
+      </article>
+      <article class="cuenta">
+        <img class="cuenta-img" src="fotos/regalos-tarjeta-b.png" alt="" aria-hidden="true" data-ph="1">
+        <div class="cuenta-datos">
+          <h4>Edinson Roberto Riquelme</h4>
+          <dl><dt>RUT</dt><dd>15.258.227-7</dd><dt>Banco</dt><dd>Banco Falabella</dd><dt>Tipo</dt><dd>Cuenta Corriente</dd><dt>N°</dt><dd>1-982-433587-6<button type="button" class="copiar" data-copiar="1-982-433587-6" aria-label="Copiar número de cuenta">Copiar</button></dd><dd class="mail">edisonriquelme01@gmail.com</dd></dl>
+          <button type="button" class="copiar copiar-todo" data-copiar="Edinson Roberto Riquelme&#10;RUT: 15.258.227-7&#10;Banco Falabella&#10;Cuenta Corriente N° 1-982-433587-6&#10;edisonriquelme01@gmail.com">Copiar datos</button>
+        </div>
+      </article>
+      </div>
     </div>
 
     <div class="garantias">
@@ -530,29 +573,25 @@ addEventListener('resize',function(){if(!window.__gate.started)use(pick())});
      vive solo en el Worker.
      ========================================================== */
   var WORKER_URL = "https://boda-pago.dirtybossbooking.workers.dev";
+  var DEFECTO = 20000;   // monto por defecto si no escriben nada
   var MIN = 1000;        // monto mínimo en pesos (debe coincidir con el Worker)
   var MAX = 1000000;     // monto máximo en pesos
 
   var root = document.getElementById("regalos");
-  var botones = root.querySelectorAll(".monto");
-  var otroWrap = document.getElementById("otro-wrap");
   var otroInput = document.getElementById("otro-input");
   var pagar = document.getElementById("btn-pagar");
   var textoBtn = document.getElementById("btn-texto");
   var aviso = document.getElementById("aviso");
   var resultado = document.getElementById("resultado");
-  var seleccion = null;
   var ocupado = false;
 
   function formato(n) { return "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
 
   function montoActual() {
-    if (seleccion === null) return null;
-    if (seleccion === "otro") {
-      var n = parseInt(otroInput.value.replace(/\D/g, ""), 10);
-      return isNaN(n) ? null : n;
-    }
-    return parseInt(seleccion, 10);
+    var d = otroInput.value.replace(/\D/g, "");
+    if (!d) return DEFECTO;               // sin monto escrito: $20.000
+    var n = parseInt(d, 10);
+    return isNaN(n) ? DEFECTO : n;
   }
 
   function actualizar() {
@@ -561,27 +600,41 @@ addEventListener('resize',function(){if(!window.__gate.started)use(pick())});
     pagar.setAttribute("aria-disabled", (m && m >= MIN && m <= MAX) ? "false" : "true");
   }
 
-  botones.forEach(function (b) {
-    b.addEventListener("click", function () {
-      botones.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-      b.setAttribute("aria-pressed", "true");
-      seleccion = b.dataset.monto;
-      otroWrap.classList.toggle("visible", seleccion === "otro");
-      if (seleccion === "otro") otroInput.focus();
-      actualizar();
-    });
-  });
-
   otroInput.addEventListener("input", function () {
     var limpio = otroInput.value.replace(/\D/g, "");
     otroInput.value = limpio ? formato(limpio) : "";
     actualizar();
   });
 
+  /* Copiar datos de transferencia */
+  function copiarTexto(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise(function (ok, no) {
+      var x = document.createElement("textarea");
+      x.value = t; x.setAttribute("readonly", ""); x.style.position = "fixed"; x.style.opacity = "0";
+      document.body.appendChild(x); x.select();
+      try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); }
+      x.remove();
+    });
+  }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest(".copiar");
+    if (!b) return;
+    var original = b.dataset.txt || (b.dataset.txt = b.textContent);
+    copiarTexto(b.dataset.copiar).then(function () {
+      b.textContent = "¡Copiado!"; b.classList.add("ok");
+    }, function () {
+      b.textContent = "No se pudo copiar";
+    }).then(function () {
+      clearTimeout(b._t);
+      b._t = setTimeout(function () { b.textContent = original; b.classList.remove("ok"); }, 1800);
+    });
+  });
+
   function ocupar(v) {
     ocupado = v;
     pagar.setAttribute("aria-busy", v ? "true" : "false");
-    textoBtn.textContent = v ? "Conectando con Mercado Pago…" : "Realizar aporte seguro";
+    textoBtn.textContent = v ? "Conectando con Mercado Pago…" : "Regalo pago online";
   }
 
   pagar.addEventListener("click", function () {
