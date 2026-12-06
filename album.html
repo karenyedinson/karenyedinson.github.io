@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Álbum · Karen & Edinson</title>
+<meta name="theme-color" content="#c9a9ad">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{--crema:#fdf1de;--crema2:#fbe9d0;--burdeos:#8a1c30;--rosa:#e58ea0;--dorado:#b8925a;--tinta:#5b4336;--linea:#e6cfa8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--tinta);font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;line-height:1.55;
+ background:radial-gradient(1200px 500px at 50% -100px,#fff7ea,transparent),repeating-linear-gradient(115deg,rgba(184,146,90,.05) 0 2px,transparent 2px 9px),var(--crema)}
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:rgba(253,241,222,.94);border-bottom:1px solid var(--linea);backdrop-filter:blur(6px)}
+nav a{color:var(--tinta);text-decoration:none}
+.logo{font-family:'Pinyon Script',cursive;font-size:30px;color:var(--tinta)}
+.pill{display:inline-block;padding:9px 20px;border:1px solid var(--tinta);border-radius:999px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;background:transparent;color:var(--tinta);cursor:pointer;font-family:inherit}
+.pill:hover{background:var(--tinta);color:var(--crema)}
+.flores{display:block;width:min(560px,92%);height:auto;margin:22px auto 0}
+header{text-align:center;padding:10px 20px 18px}
+header h1{font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(50px,14vw,84px);color:var(--burdeos);margin:6px 0 0;line-height:1.1}
+.fecha{margin-top:10px;font-size:16px;letter-spacing:.28em;text-transform:uppercase;color:var(--tinta)}
+.frase{margin:14px auto 0;max-width:32ch;font-style:italic;font-size:21px}
+.subir{max-width:520px;margin:0 auto;padding:6px 20px 8px;text-align:center}
+.subir input[type=text]{width:100%;padding:12px 16px;border:1px solid var(--dorado);border-radius:999px;background:rgba(255,255,255,.7);font:inherit;text-align:center;color:var(--tinta);margin-bottom:14px}
+.subir .pill{background:var(--burdeos);border-color:var(--burdeos);color:#fff;padding:13px 30px}
+.subir .pill:hover{background:#6e1626}
+.pill:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--rosa);outline-offset:3px}
+.pill[disabled]{opacity:.6}
+#estado{min-height:1.6em;margin:12px 0 0;font-style:italic;color:var(--burdeos)}
+.titulo{text-align:center;font-family:'Pinyon Script',cursive;font-size:38px;color:var(--burdeos);margin:18px 0 0}
+#galeria{columns:2 170px;column-gap:16px;max-width:920px;margin:14px auto 60px;padding:12px 16px}
+.foto{break-inside:avoid;background:#fff;padding:8px 8px 6px;margin:0 0 18px;border-radius:2px;box-shadow:0 10px 24px rgba(91,67,54,.18);transform:rotate(-.7deg)}
+.foto:nth-child(even){transform:rotate(.8deg)}
+.foto img{display:block;width:100%;height:auto}
+.pie{padding:8px 4px 6px;font-size:17px}
+.autor{font-style:italic;color:var(--burdeos);font-size:19px}
+.like{border:0;background:none;font:inherit;color:var(--burdeos);cursor:pointer;padding:4px 0}
+.like.on{font-weight:600}
+.coms{margin:4px 0;font-size:16px}
+.coms b{color:var(--burdeos);font-weight:600}
+.foto form{display:flex;gap:6px;margin-top:6px}
+.foto form input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--dorado);padding:6px 2px;font:inherit;font-size:16px;background:transparent;color:var(--tinta)}
+.foto form button{border:1px solid var(--tinta);background:transparent;color:var(--tinta);border-radius:999px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+.vacio{text-align:center;font-style:italic;padding:30px 20px;column-span:all}
+footer{text-align:center;padding:0 20px calc(30px + env(safe-area-inset-bottom,0px));font-size:15px;letter-spacing:.2em;text-transform:uppercase}
+@media (prefers-reduced-motion:no-preference){.foto{animation:ap .6s ease both}@keyframes ap{from{opacity:0}}}
+.esq{position:absolute;top:72px;width:var(--esq);height:auto;pointer-events:none;z-index:0}
+.esq.izq{left:0}.esq.der{right:0;transform:scaleX(-1)}
+.camara{display:block;width:min(230px,62%);height:auto;margin:0 auto 6px}
+.marco{display:block;width:min(820px,100%);height:auto;margin:10px auto 0}
+:root{--esq:clamp(112px,29vw,280px)}
+body{position:relative;overflow-x:hidden}
+header,.subir,.titulo,#galeria{position:relative;z-index:1}
+header{padding-top:calc(var(--esq)*.62)}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html" aria-label="Volver a la invitación">K &amp; E</a>
+  <a class="pill" href="index.html">Invitación</a>
+</nav>
+<img class="esq izq" src="flores-sup-izq.webp" alt="">
+<img class="esq der" src="flores-sup-izq.webp" alt="">
+<header>
+  <h1>Karen &amp; Edinson</h1>
+  <div class="fecha">05 · 02 · 2027 · Hornitos de Huichahue</div>
+  <p class="frase">Comparte las fotos de nuestro día y mira las de todos.</p>
+</header>
+
+<div class="subir">
+  <img class="camara" src="camara.webp" alt="">
+  <input type="text" id="nombre" placeholder="Tu nombre" maxlength="40" autocomplete="name">
+  <input type="file" id="archivo" accept="image/*" multiple hidden>
+  <button class="pill" id="btnSubir" type="button">Subir fotos</button>
+  <p id="estado" role="status"></p>
+</div>
+
+<div class="titulo">Nuestros momentos</div>
+<main id="galeria"><p class="vacio">Aún no hay fotos. Sube la primera.</p></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAPa7iUrN31ho_4m2PDOU0YMf88fdl2pqs",
+  authDomain: "karenyedinson-album-b58f4.firebaseapp.com",
+  projectId: "karenyedinson-album-b58f4",
+  storageBucket: "karenyedinson-album-b58f4.firebasestorage.app",
+  messagingSenderId: "1012357959584",
+  appId: "1:1012357959584:web:38e2468e69fdb4cc37dec5"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const $ = id => document.getElementById(id);
+const gal = $('galeria'), nombre = $('nombre'), estado = $('estado');
+const guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+nombre.value = guardado('nombre') || '';
+nombre.addEventListener('change', () => guardado('nombre', nombre.value.trim()));
+
+$('btnSubir').onclick = () => $('archivo').click();
+$('archivo').onchange = async e => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  const autor = nombre.value.trim() || 'Invitado';
+  guardado('nombre', autor);
+  $('btnSubir').disabled = true;
+  let ok = 0;
+  for (const [i, f] of files.entries()) {
+    estado.textContent = `Subiendo ${i + 1} de ${files.length}…`;
+    try {
+      const url = await reducir(f);
+      await db.collection('fotos').add({
+        url, autor, likes: 0, comentarios: [],
+        ts: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      ok++;
+    } catch (err) { console.error(err); }
+  }
+  estado.textContent = ok === files.length ? '¡Gracias! Tus fotos ya están en el álbum.' : `Se subieron ${ok} de ${files.length}. Intenta de nuevo con las que faltan.`;
+  $('btnSubir').disabled = false;
+  e.target.value = '';
+};
+
+function reducir(file, max = 1000) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      let q = 0.7, d = c.toDataURL('image/jpeg', q);
+      while (d.length > 700000 && q > 0.3) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+      d.length > 900000 ? rej(new Error('grande')) : res(d);
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+const tarjetas = {};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const likeados = () => { try { return JSON.parse(guardado('likes') || '[]'); } catch (e) { return []; } };
+
+function pintar(el, id, d) {
+  const yo = likeados().includes(id);
+  const coms = (d.comentarios || []).map(c => `<div><b>${esc(c.autor)}:</b> ${esc(c.texto)}</div>`).join('');
+  const form = el.querySelector('form'), val = form ? form.querySelector('input').value : '';
+  el.innerHTML = `<img src="${esc(d.url)}" alt="Foto de ${esc(d.autor)}" loading="lazy">
+    <div class="pie"><span class="autor">${esc(d.autor)}</span><br>
+    <button class="like ${yo ? 'on' : ''}" type="button" aria-label="Me gusta">${yo ? '♥' : '♡'} ${d.likes || 0}</button>
+    <div class="coms">${coms}</div>
+    <form><input type="text" placeholder="Comenta…" maxlength="200" aria-label="Comentario"><button type="submit">Enviar</button></form></div>`;
+  el.querySelector('form input').value = val;
+  el.querySelector('.like').onclick = () => {
+    const l = likeados();
+    const sumar = !l.includes(id);
+    guardado('likes', JSON.stringify(sumar ? [...l, id] : l.filter(x => x !== id)));
+    db.collection('fotos').doc(id).update({ likes: firebase.firestore.FieldValue.increment(sumar ? 1 : -1) });
+  };
+  el.querySelector('form').onsubmit = ev => {
+    ev.preventDefault();
+    const inp = ev.target.querySelector('input'), texto = inp.value.trim();
+    if (!texto) return;
+    inp.value = '';
+    db.collection('fotos').doc(id).update({
+      comentarios: firebase.firestore.FieldValue.arrayUnion({ autor: nombre.value.trim() || 'Invitado', texto })
+    });
+  };
+}
+
+db.collection('fotos').orderBy('ts', 'desc').limit(80).onSnapshot(snap => {
+  const vacio = gal.querySelector('.vacio');
+  if (vacio && snap.size) vacio.remove();
+  snap.docChanges().forEach(ch => {
+    const id = ch.doc.id, d = ch.doc.data();
+    if (ch.type === 'removed') { tarjetas[id]?.remove(); delete tarjetas[id]; return; }
+    if (!tarjetas[id]) {
+      const el = document.createElement('article');
+      el.className = 'foto';
+      tarjetas[id] = el;
+      ch.type === 'added' && snap.metadata.hasPendingWrites === false && ch.newIndex > 0 ? gal.appendChild(el) : gal.prepend(el);
+    }
+    pintar(tarjetas[id], id, d);
+  });
+}, err => { estado.textContent = 'No se pudo cargar el álbum. Revisa la configuración de Firebase.'; console.error(err); });
+</script>
+<img class="marco" src="marco-inferior.webp" alt="">
+<footer>Gracias por celebrar con nosotros</footer>
+</body>
+</html>
