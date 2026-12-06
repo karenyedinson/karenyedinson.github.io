@@ -121,7 +121,7 @@ $('archivo').onchange = async e => {
   const autor = nombre.value.trim() || 'Invitado';
   guardado('nombre', autor);
   $('btnSubir').disabled = true;
-  let ok = 0, grandes = 0;
+  let ok = 0, grandes = 0, motivo = '';
   for (const [i, f] of files.entries()) {
     const etiqueta = `Subiendo ${i + 1} de ${files.length}`;
     estado.textContent = etiqueta + '…';
@@ -137,9 +137,10 @@ $('archivo').onchange = async e => {
       };
       ok++;
       pintarTodo();
-    } catch (err) { console.error(err); }
+    } catch (err) { console.error(err); motivo = (err && err.message) ? err.message : String(err); }
   }
   let msg = ok === files.length ? '¡Gracias! Tus archivos ya están en el álbum.' : `Se subieron ${ok} de ${files.length}. Intenta de nuevo con los que faltan.`;
+  if (motivo && ok < files.length - grandes) msg += ` Motivo: ${motivo}.`;
   if (grandes) msg += ` ${grandes === 1 ? 'Un video pesa' : grandes + ' videos pesan'} más de 100 MB y no se pudo subir.`;
   estado.textContent = msg;
   $('btnSubir').disabled = false;
@@ -194,7 +195,7 @@ function urlMedia(d) {
   const ver = d.version ? `v${d.version}/` : '';
   return d.resource_type === 'video'
     ? `${base}f_mp4,q_auto/${ver}${d.public_id}.mp4`
-    : `${base}f_auto,q_auto,w_1000/${ver}${d.public_id}${d.format ? '.' + d.format : ''}`;
+    : `${base}f_auto,q_auto,w_1000/${ver}${d.public_id}`;
 }
 
 function crearTarjeta(d) {
@@ -204,6 +205,14 @@ function crearTarjeta(d) {
       ? `<video src="${esc(urlMedia(d))}" controls playsinline preload="metadata"></video>`
       : `<img src="${esc(urlMedia(d))}" alt="Foto de ${esc(d.autor)}" loading="lazy">`)
     + `<div class="pie"><span class="autor">${esc(d.autor)}</span></div>`;
+  // Cloudinary tarda unos segundos en preparar un video recién subido: si falla, reintenta
+  const m = el.querySelector('img,video');
+  let n = 0;
+  m.addEventListener('error', () => {
+    if (n >= 10) return;
+    n++;
+    setTimeout(() => { m.src = urlMedia(d) + '?r=' + n; if (m.load) m.load(); }, 4000 * n);
+  });
   return el;
 }
 
@@ -234,7 +243,7 @@ function pintarTodo() {
 async function leerLista(tipo) {
   const r = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/${tipo}/list/${TAG}.json`);
   if (r.status === 404) return [];       // todavía no hay nada con esa etiqueta
-  if (!r.ok) throw new Error(tipo + ' ' + r.status);
+  if (!r.ok) { const e = new Error(tipo + ' ' + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   return (j.resources || []).map(x => ({
     public_id: x.public_id, version: x.version, format: x.format,
@@ -252,7 +261,9 @@ async function actualizar() {
     pintarTodo();
   } catch (err) {
     console.error(err);
-    estado.textContent = 'No se pudo cargar el álbum. Revisa que "Resource list" esté habilitado en Cloudinary.';
+    estado.textContent = (err.status === 401 || err.status === 403)
+      ? 'No se pudo cargar el álbum: en Cloudinary falta habilitar "Resource list" (Settings → Security).'
+      : 'No se pudo cargar el álbum. Revisa tu conexión e intenta de nuevo.';
   }
 }
 
