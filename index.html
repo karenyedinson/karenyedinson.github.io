@@ -531,8 +531,8 @@ addEventListener('resize',function(){if(!window.__gate.started)use(pick())});
       <p>Si lo deseas, puedes hacer un aporte para nuestra nueva vida juntos.</p>
 
       <div class="otro-wrap" id="otro-wrap">
-        <input class="otro-input" id="otro-input" type="text" inputmode="numeric" placeholder="$20.000" aria-label="Monto de tu regalo en pesos" aria-describedby="pista-monto">
-        <p class="pista" id="pista-monto">Escribe el monto que quieras. Si no escribes nada, será $20.000.</p>
+        <input class="otro-input" id="otro-input" type="text" inputmode="numeric" placeholder="$0" aria-label="Monto de tu regalo en pesos" aria-describedby="pista-monto">
+        <p class="pista" id="pista-monto">Escribe el monto que quieras.</p>
       </div>
 
       <button type="button" class="pagar" id="btn-pagar" aria-disabled="false">
@@ -591,7 +591,7 @@ addEventListener('resize',function(){if(!window.__gate.started)use(pick())});
      vive solo en el Worker.
      ========================================================== */
   var WORKER_URL = "https://boda-pago.dirtybossbooking.workers.dev";
-  var DEFECTO = 20000;   // monto por defecto si no escriben nada
+  var DEFECTO = 0;   // sin monto por defecto: deben escribir uno
   var MIN = 1000;        // monto mínimo en pesos (debe coincidir con el Worker)
   var MAX = 1000000;     // monto máximo en pesos
 
