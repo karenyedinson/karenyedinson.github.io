@@ -273,24 +273,27 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) actu
 </div>
 <script>
 (function(){
- /* AUTOINICIO: false = la música solo suena si el invitado toca el botón.
-    Cámbialo a true para que empiece sola con el primer toque en la página. */
- var AUTOINICIO=false;
+ /* AUTOINICIO: true = al entrar se intenta reproducir sola; si el navegador lo bloquea
+    (lo hace casi siempre en celulares), empieza con el primer toque en cualquier parte. */
+ var AUTOINICIO=true;
  var a=document.getElementById('bgm'),box=document.getElementById('mus'),btn=document.getElementById('mbtn'),pr=document.getElementById('mprog'),
      C=138.2,VOL=.7,fade=null,hintT=null,started=false;
  if(!a||!btn)return;
  function ui(on){box.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');btn.setAttribute('aria-label',on?'Pausar música':'Reproducir música')}
  function fadeTo(v,ms,end){clearInterval(fade);try{var s=a.volume,n=Math.max(1,ms/50),i=0;fade=setInterval(function(){i++;a.volume=Math.min(1,Math.max(0,s+(v-s)*i/n));if(i>=n){clearInterval(fade);end&&end()}},50)}catch(e){end&&end()}}
  function play(){started=true;var p;try{a.volume=0;p=a.play()}catch(e){}
-  if(p&&p.then){p.then(function(){ui(true);fadeTo(VOL,2000)}).catch(function(){ui(false)})}}
+  if(p&&p.then){p.then(function(){disarm();ui(true);fadeTo(VOL,2000)}).catch(function(){started=false;ui(false);if(AUTOINICIO)arm()})}}
  function pause(){fadeTo(0,350,function(){a.pause();try{a.volume=VOL}catch(e){}});ui(false)}
  btn.addEventListener('click',function(){clearTimeout(hintT);box.classList.remove('hint');a.paused?play():pause()});
  a.addEventListener('timeupdate',function(){if(a.duration)pr.style.strokeDashoffset=C*(1-a.currentTime/a.duration)});
  a.addEventListener('error',function(){box.style.display='none'});
  a.addEventListener('pause',function(){if(!document.hidden&&!fade)ui(false)});
  a.addEventListener('play',function(){ui(true)});
- if(AUTOINICIO){var first=function(e){if(started||btn.contains(e.target))return;document.removeEventListener('pointerdown',first);document.removeEventListener('keydown',first);play()};
-  document.addEventListener('pointerdown',first);document.addEventListener('keydown',first)}
+ var evs=['pointerdown','touchend','click','keydown'],armed=false;
+ function first(e){if(btn.contains(e.target))return;if(!a.paused){disarm();return}play()}
+ function arm(){if(armed)return;armed=true;evs.forEach(function(n){document.addEventListener(n,first,true)})}
+ function disarm(){armed=false;evs.forEach(function(n){document.removeEventListener(n,first,true)})}
+ if(AUTOINICIO){play();arm()}
  /* el rótulo se muestra unos segundos al entrar y luego se esconde */
  setTimeout(function(){box.classList.add('hint');hintT=setTimeout(function(){box.classList.remove('hint')},4500)},1500);
  /* si se cambia de pestaña o se bloquea el teléfono, se pausa y se reanuda al volver */
