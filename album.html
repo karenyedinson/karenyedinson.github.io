@@ -133,8 +133,9 @@ $('archivo').onchange = async e => {
       locales[r.public_id] = {
         public_id: r.public_id, version: r.version, format: r.format,
         resource_type: r.resource_type === 'video' ? 'video' : 'image',
-        created_at: r.created_at || new Date().toISOString(), autor
+        created_at: r.created_at || new Date().toISOString(), autor, _t: Date.now()
       };
+      guardarLocales();
       ok++;
       pintarTodo();
     } catch (err) { console.error(err); motivo = (err && err.message) ? err.message : String(err); }
@@ -187,15 +188,26 @@ function achicar(file, max = 3000) {
 
 /* ---------- Mostrar (la lista sale de Cloudinary) ---------- */
 let remotos = {};   // lo que Cloudinary dice que existe
-const locales = {}; // lo que se acaba de subir desde este teléfono (la lista tarda ~1 min)
+const locales = (() => {   // lo que se acaba de subir desde este teléfono (se recuerda 10 min, la lista tarda ~1 min)
+  try {
+    const o = JSON.parse(guardado('locales-album') || '{}'), lim = Date.now() - 10 * 60 * 1000;
+    for (const k in o) if (!o[k]._t || o[k]._t < lim) delete o[k];
+    return o;
+  } catch (e) { return {}; }
+})();
+const guardarLocales = () => guardado('locales-album', JSON.stringify(locales));
 const tarjetas = {};
 
-function urlMedia(d) {
+function urlMedia(d, n = 0) {
   const base = `https://res.cloudinary.com/${CLOUD_NAME}/${d.resource_type}/upload/`;
   const ver = d.version ? `v${d.version}/` : '';
-  return d.resource_type === 'video'
-    ? `${base}f_mp4,q_auto/${ver}${d.public_id}.mp4`
-    : `${base}f_auto,q_auto,w_1000/${ver}${d.public_id}`;
+  if (d.resource_type === 'video') {
+    // intentos 0 y 1: mp4 optimizado; intento 2: el archivo original; y se repite el ciclo
+    return (n % 3 === 2 && d.format)
+      ? `${base}${ver}${d.public_id}.${d.format}`
+      : `${base}f_mp4,q_auto/${ver}${d.public_id}.mp4`;
+  }
+  return `${base}f_auto,q_auto,w_1000/${ver}${d.public_id}`;
 }
 
 function crearTarjeta(d) {
@@ -211,7 +223,7 @@ function crearTarjeta(d) {
   m.addEventListener('error', () => {
     if (n >= 10) return;
     n++;
-    setTimeout(() => { m.src = urlMedia(d) + '?r=' + n; if (m.load) m.load(); }, 4000 * n);
+    setTimeout(() => { m.src = urlMedia(d, n) + '?r=' + n; if (m.load) m.load(); }, 4000 * n);
   });
   return el;
 }
@@ -258,7 +270,10 @@ async function actualizar() {
     remotos = {};
     [...fotos, ...videos].forEach(d => { remotos[d.public_id] = d; });
     for (const id in locales) if (remotos[id]) delete locales[id];
+    guardarLocales();
     pintarTodo();
+    if (Object.values(locales).some(d => Date.now() - d._t > 120000))
+      estado.textContent = 'Tu archivo se subió, pero aún no aparece en la lista pública. Revisa en Cloudinary que tenga la etiqueta "album" y que "Resource list" esté habilitado.';
   } catch (err) {
     console.error(err);
     estado.textContent = (err.status === 401 || err.status === 403)
@@ -267,6 +282,7 @@ async function actualizar() {
   }
 }
 
+pintarTodo();
 actualizar();
 setInterval(() => { if (!document.hidden) actualizar(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) actualizar(); });
