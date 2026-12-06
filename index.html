@@ -188,7 +188,25 @@ section.it-sec{overflow:hidden;padding:clamp(60px,9vw,100px) clamp(14px,4vw,40px
 @media(min-width:1001px){#itinerario .w.sp{max-width:1120px;grid-template-columns:1.2fr 1fr}.arches .rsp{width:47%}}
 @media(max-width:1000px){#itinerario .sp{grid-template-columns:1fr;text-align:center}.arches{width:100%;max-width:640px;margin:0 auto}}
 @media(max-width:600px){.arches{flex-direction:column;align-items:center;gap:22px}.arches .rsp{width:min(84vw,360px)}.rsp-o{margin-bottom:46px!important}}
-</style></head><body class="lock">
+/* ===== REPRODUCTOR DE MÚSICA ===== */
+#mus{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;flex-direction:row-reverse;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .8s .4s,transform .8s .4s}
+body.go #mus{opacity:1;transform:none;pointer-events:auto}
+body.lock #mus{display:none}
+#mus .mbtn{position:relative;width:54px;height:54px;border-radius:50%;border:1px solid var(--gold);background:var(--wine);color:#fbf7ee;cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 8px 22px rgba(60,10,25,.35),inset 0 0 0 3px rgba(255,255,255,.06);-webkit-tap-highlight-color:transparent;transition:transform .2s,background .2s}
+#mus .mbtn:hover{transform:scale(1.06)}#mus .mbtn:active{transform:scale(.96)}
+#mus .mbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#mus .mring{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);transform:rotate(-90deg);pointer-events:none}
+#mus .mring circle{fill:none;stroke-width:2}
+#mus .mring .t{stroke:rgba(218,144,22,.28)}
+#mus .mring .p{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:138.2;stroke-dashoffset:138.2;transition:stroke-dashoffset .5s linear}
+#mus .mico{width:22px;height:22px;fill:currentColor;display:block}
+#mus .mico.pa{display:none}
+#mus.on .mico.pl{display:none}#mus.on .mico.pa{display:block}
+#mus .mlab{display:flex;flex-direction:column;line-height:1.15;padding:9px 16px;border-radius:999px;background:#fbf7ee;border:1px solid var(--gold);color:var(--wine);box-shadow:0 8px 22px rgba(60,10,25,.18);font-family:'Cormorant Garamond',serif;opacity:0;transform:translateX(8px);pointer-events:none;transition:opacity .5s,transform .5s;max-width:calc(100vw - 100px)}
+#mus .mlab small{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600}
+#mus .mlab b{font-size:16px;font-weight:600;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mus.hint .mlab,#mus:hover .mlab,#mus:focus-within .mlab{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){</style></head><body class="lock">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <defs>
   <linearGradient id="vine" x1="1" x2="0"><stop offset="0" stop-color="#566040"/><stop offset="1" stop-color="#566040" stop-opacity="0"/></linearGradient>
@@ -797,4 +815,39 @@ try{const r=JSON.parse(localStorage.getItem('rsvp-ke'));if(r&&r.n)show(r)}catch(
  cover.onerror=()=>{cv.remove();box.classList.add('done')};
  cover.src=box.dataset.cover;
 })})();
-</script><script src="raspe.js"></script></body></html>
+</script><!-- Reproductor de música: se enciende con el primer toque de la portada y se puede pausar o reanudar -->
+<audio id="bgm" src="musica.mp3" preload="metadata" loop></audio>
+<div id="mus" role="group" aria-label="Música de la invitación">
+  <button type="button" class="mbtn" id="mbtn" aria-label="Reproducir música" aria-pressed="false">
+    <svg class="mring" viewBox="0 0 48 48" aria-hidden="true"><circle class="t" cx="24" cy="24" r="22"/><circle class="p" id="mprog" cx="24" cy="24" r="22"/></svg>
+    <svg class="mico pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.55.83l10-6.5a1 1 0 0 0 0-1.66l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
+    <svg class="mico pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+  </button>
+  <div class="mlab" aria-hidden="true"><small>Nuestra canción</small><b>No puedo quitar mis ojos de ti</b></div>
+</div>
+<script>
+(function(){
+ var a=document.getElementById('bgm'),box=document.getElementById('mus'),btn=document.getElementById('mbtn'),pr=document.getElementById('mprog'),
+     gate=document.getElementById('gate'),C=138.2,VOL=.7,want=false,fade=null,hintT=null;
+ if(!a||!btn)return;
+ function ui(on){box.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');btn.setAttribute('aria-label',on?'Pausar música':'Reproducir música')}
+ function fadeTo(v,ms,end){clearInterval(fade);try{var s=a.volume,n=Math.max(1,ms/50),i=0;fade=setInterval(function(){i++;a.volume=Math.min(1,Math.max(0,s+(v-s)*i/n));if(i>=n){clearInterval(fade);end&&end()}},50)}catch(e){end&&end()}}
+ function play(soft){var p;try{if(soft){a.volume=0}p=a.play()}catch(e){}
+  if(p&&p.then){p.then(function(){want=true;ui(true);if(soft)fadeTo(VOL,2200)}).catch(function(){want=false;ui(false)})}}
+ function pause(){want=false;fadeTo(0,350,function(){a.pause();try{a.volume=VOL}catch(e){}});ui(false)}
+ btn.addEventListener('click',function(){clearTimeout(hintT);box.classList.remove('hint');a.paused?play(true):pause()});
+ a.addEventListener('timeupdate',function(){if(a.duration)pr.style.strokeDashoffset=C*(1-a.currentTime/a.duration)});
+ a.addEventListener('error',function(){box.style.display='none'});
+ /* el primer toque de la portada (un gesto del usuario) enciende la música */
+ if(gate){var go=function(){if(!a.paused||want)return;play(true)};
+  gate.addEventListener('click',go);gate.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')go()})}
+ /* al abrirse la invitación, el rótulo se muestra unos segundos y luego se esconde */
+ var w=setInterval(function(){if(document.body.classList.contains('go')){clearInterval(w);box.classList.add('hint');hintT=setTimeout(function(){box.classList.remove('hint')},4000)}},400);
+ /* si se cambia de pestaña o se bloquea el teléfono, se pausa y se reanuda al volver */
+ var was=false;document.addEventListener('visibilitychange',function(){
+  if(document.hidden){was=!a.paused;if(was)a.pause()}else if(was){was=false;var p=a.play();p&&p.catch&&p.catch(function(){ui(false);want=false})}});
+ a.addEventListener('pause',function(){if(!document.hidden&&!fade)ui(false)});
+ a.addEventListener('play',function(){ui(true)});
+})();
+</script>
+<script src="raspe.js"></script></body></html>
