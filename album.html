@@ -83,29 +83,18 @@ header{padding-top:calc(var(--esq)*.62)}
 <div class="titulo">Nuestros momentos</div>
 <main id="galeria"><p class="vacio">Aún no hay fotos. Sube la primera.</p></main>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAPa7iUrN31ho_4m2PDOU0YMf88fdl2pqs",
-  authDomain: "karenyedinson-album-b58f4.firebaseapp.com",
-  projectId: "karenyedinson-album-b58f4",
-  storageBucket: "karenyedinson-album-b58f4.firebasestorage.app",
-  messagingSenderId: "1012357959584",
-  appId: "1:1012357959584:web:38e2468e69fdb4cc37dec5"
-};
+const CLOUD_NAME = 'seb4n7lk', CLOUD_PRESET = 'album_boda', TAG = 'album';
+const MAX_VIDEO = 100 * 1024 * 1024, MAX_FOTO = 9 * 1024 * 1024, MAX_MOSTRAR = 300;
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
 const $ = id => document.getElementById(id);
 const gal = $('galeria'), nombre = $('nombre'), estado = $('estado');
 const guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 nombre.value = guardado('nombre') || '';
 nombre.addEventListener('change', () => guardado('nombre', nombre.value.trim()));
 
-const CLOUD_NAME = 'seb4n7lk', CLOUD_PRESET = 'album_boda';
-const MAX_VIDEO = 100 * 1024 * 1024, MAX_FOTO = 9 * 1024 * 1024;
-
+/* ---------- Subir ---------- */
 $('btnSubir').onclick = () => $('archivo').click();
 $('archivo').onchange = async e => {
   const files = [...e.target.files];
@@ -121,13 +110,14 @@ $('archivo').onchange = async e => {
       const esVideo = f.type.startsWith('video/');
       if (esVideo && f.size > MAX_VIDEO) { grandes++; continue; }
       const archivo = (!esVideo && f.size > MAX_FOTO) ? await achicar(f) : f;
-      const r = await subirCloud(archivo, p => { estado.textContent = `${etiqueta}… ${p}%`; });
-      await db.collection('fotos').add({
-        url: r.secure_url, tipo: r.resource_type === 'video' ? 'video' : 'image', pid: r.public_id,
-        autor, likes: 0, comentarios: [],
-        ts: firebase.firestore.FieldValue.serverTimestamp()
-      });
+      const r = await subirCloud(archivo, autor, p => { estado.textContent = `${etiqueta}… ${p}%`; });
+      locales[r.public_id] = {
+        public_id: r.public_id, version: r.version, format: r.format,
+        resource_type: r.resource_type === 'video' ? 'video' : 'image',
+        created_at: r.created_at || new Date().toISOString(), autor
+      };
       ok++;
+      pintarTodo();
     } catch (err) { console.error(err); }
   }
   let msg = ok === files.length ? '¡Gracias! Tus archivos ya están en el álbum.' : `Se subieron ${ok} de ${files.length}. Intenta de nuevo con los que faltan.`;
@@ -137,11 +127,13 @@ $('archivo').onchange = async e => {
   e.target.value = '';
 };
 
-function subirCloud(file, onProg) {
+function subirCloud(file, autor, onProg) {
   return new Promise((res, rej) => {
     const fd = new FormData();
     fd.append('file', file);
     fd.append('upload_preset', CLOUD_PRESET);
+    fd.append('tags', TAG);
+    fd.append('context', 'autor=' + autor.replace(/[=|\\]/g, ' '));
     const x = new XMLHttpRequest();
     x.open('POST', `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`);
     x.upload.onprogress = ev => { if (ev.lengthComputable) onProg(Math.round(ev.loaded / ev.total * 100)); };
@@ -173,68 +165,81 @@ function achicar(file, max = 3000) {
   });
 }
 
-// Versión liviana para mostrar (el original queda intacto en Cloudinary)
-function optimizar(u, tipo) {
-  if (!u.includes('/upload/')) return u;
-  return u.replace('/upload/', tipo === 'video' ? '/upload/f_mp4,q_auto/' : '/upload/f_auto,q_auto,w_1000/');
-}
-
+/* ---------- Mostrar (la lista sale de Cloudinary) ---------- */
+let remotos = {};   // lo que Cloudinary dice que existe
+const locales = {}; // lo que se acaba de subir desde este teléfono (la lista tarda ~1 min)
 const tarjetas = {};
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const likeados = () => { try { return JSON.parse(guardado('likes') || '[]'); } catch (e) { return []; } };
 
-function pintar(el, id, d) {
-  const yo = likeados().includes(id);
-  const coms = (d.comentarios || []).map(c => `<div><b>${esc(c.autor)}:</b> ${esc(c.texto)}</div>`).join('');
-  if (!el.querySelector('.media')) {
-    const m = document.createElement('div');
-    m.className = 'media';
-    m.innerHTML = d.tipo === 'video'
-      ? `<video src="${esc(optimizar(d.url, 'video'))}" controls playsinline preload="metadata"></video>`
-      : `<img src="${esc(optimizar(d.url, 'image'))}" alt="Foto de ${esc(d.autor)}" loading="lazy">`;
-    el.appendChild(m);
-    const p = document.createElement('div');
-    p.className = 'pie';
-    el.appendChild(p);
-  }
-  const form = el.querySelector('form'), val = form ? form.querySelector('input').value : '';
-  el.querySelector('.pie').innerHTML = `<span class="autor">${esc(d.autor)}</span><br>
-    <button class="like ${yo ? 'on' : ''}" type="button" aria-label="Me gusta">${yo ? '♥' : '♡'} ${d.likes || 0}</button>
-    <div class="coms">${coms}</div>
-    <form><input type="text" placeholder="Comenta…" maxlength="200" aria-label="Comentario"><button type="submit">Enviar</button></form>`;
-  el.querySelector('form input').value = val;
-  el.querySelector('.like').onclick = () => {
-    const l = likeados();
-    const sumar = !l.includes(id);
-    guardado('likes', JSON.stringify(sumar ? [...l, id] : l.filter(x => x !== id)));
-    db.collection('fotos').doc(id).update({ likes: firebase.firestore.FieldValue.increment(sumar ? 1 : -1) });
-  };
-  el.querySelector('form').onsubmit = ev => {
-    ev.preventDefault();
-    const inp = ev.target.querySelector('input'), texto = inp.value.trim();
-    if (!texto) return;
-    inp.value = '';
-    db.collection('fotos').doc(id).update({
-      comentarios: firebase.firestore.FieldValue.arrayUnion({ autor: nombre.value.trim() || 'Invitado', texto })
-    });
-  };
+function urlMedia(d) {
+  const base = `https://res.cloudinary.com/${CLOUD_NAME}/${d.resource_type}/upload/`;
+  const ver = d.version ? `v${d.version}/` : '';
+  return d.resource_type === 'video'
+    ? `${base}f_mp4,q_auto/${ver}${d.public_id}.mp4`
+    : `${base}f_auto,q_auto,w_1000/${ver}${d.public_id}${d.format ? '.' + d.format : ''}`;
 }
 
-db.collection('fotos').orderBy('ts', 'desc').limit(80).onSnapshot(snap => {
-  const vacio = gal.querySelector('.vacio');
-  if (vacio && snap.size) vacio.remove();
-  snap.docChanges().forEach(ch => {
-    const id = ch.doc.id, d = ch.doc.data();
-    if (ch.type === 'removed') { tarjetas[id]?.remove(); delete tarjetas[id]; return; }
-    if (!tarjetas[id]) {
-      const el = document.createElement('article');
-      el.className = 'foto';
-      tarjetas[id] = el;
-      ch.type === 'added' && snap.metadata.hasPendingWrites === false && ch.newIndex > 0 ? gal.appendChild(el) : gal.prepend(el);
-    }
-    pintar(tarjetas[id], id, d);
+function crearTarjeta(d) {
+  const el = document.createElement('article');
+  el.className = 'foto';
+  el.innerHTML = (d.resource_type === 'video'
+      ? `<video src="${esc(urlMedia(d))}" controls playsinline preload="metadata"></video>`
+      : `<img src="${esc(urlMedia(d))}" alt="Foto de ${esc(d.autor)}" loading="lazy">`)
+    + `<div class="pie"><span class="autor">${esc(d.autor)}</span></div>`;
+  return el;
+}
+
+function pintarTodo() {
+  const todo = { ...remotos };
+  for (const id in locales) todo[id] = todo[id] || locales[id];
+  const lista = Object.values(todo)
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+    .slice(0, MAX_MOSTRAR);
+  const ids = new Set(lista.map(d => d.public_id));
+
+  for (const id in tarjetas) {            // quitar lo que ya no está (borrado en Cloudinary)
+    if (!ids.has(id)) { tarjetas[id].remove(); delete tarjetas[id]; }
+  }
+  let anterior = null;
+  lista.forEach(d => {                    // agregar lo nuevo, en orden
+    if (!tarjetas[d.public_id]) tarjetas[d.public_id] = crearTarjeta(d);
+    const el = tarjetas[d.public_id];
+    const sigue = anterior ? anterior.nextSibling : gal.firstChild;
+    if (el !== sigue) gal.insertBefore(el, sigue);
+    anterior = el;
   });
-}, err => { estado.textContent = 'No se pudo cargar el álbum. Revisa la configuración de Firebase.'; console.error(err); });
+  const vacio = gal.querySelector('.vacio');
+  if (lista.length && vacio) vacio.remove();
+  if (!lista.length && !vacio) gal.innerHTML = '<p class="vacio">Aún no hay fotos. Sube la primera.</p>';
+}
+
+async function leerLista(tipo) {
+  const r = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/${tipo}/list/${TAG}.json`);
+  if (r.status === 404) return [];       // todavía no hay nada con esa etiqueta
+  if (!r.ok) throw new Error(tipo + ' ' + r.status);
+  const j = await r.json();
+  return (j.resources || []).map(x => ({
+    public_id: x.public_id, version: x.version, format: x.format,
+    resource_type: tipo, created_at: x.created_at,
+    autor: (x.context && x.context.custom && x.context.custom.autor) || 'Invitado'
+  }));
+}
+
+async function actualizar() {
+  try {
+    const [fotos, videos] = await Promise.all([leerLista('image'), leerLista('video')]);
+    remotos = {};
+    [...fotos, ...videos].forEach(d => { remotos[d.public_id] = d; });
+    for (const id in locales) if (remotos[id]) delete locales[id];
+    pintarTodo();
+  } catch (err) {
+    console.error(err);
+    estado.textContent = 'No se pudo cargar el álbum. Revisa que "Resource list" esté habilitado en Cloudinary.';
+  }
+}
+
+actualizar();
+setInterval(() => { if (!document.hidden) actualizar(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) actualizar(); });
 </script>
 <img class="marco" src="marco-inferior.webp" alt="">
 <footer>Gracias por celebrar con nosotros</footer>
